@@ -1,14 +1,28 @@
+
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  Outlet,
+} from "react-router-dom";
+
 import { getProducts } from "./api/products.api";
+
 import ProductDetails from "./pages/ProductDetails";
 import EditProduct from "./pages/EditProduct";
 import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
 import OrderTracking from "./pages/OrderTracking";
+import Wishlist from "./pages/Wishlist";
+
+import MainLayout from "./components/Layout/MainLayout";
+
 import "./App.css";
 import "./styles/checkout.css";
 
+// Displays quick links to available products.
 function ProductsQuickBar() {
   const [products, setProducts] = useState([]);
   const [selectedId, setSelectedId] = useState("");
@@ -21,8 +35,11 @@ function ProductsQuickBar() {
           res.data?.data?.products ||
           res.data?.data ||
           (Array.isArray(res.data) ? res.data : []);
+
         const validList = Array.isArray(list) ? list : [];
+
         setProducts(validList);
+
         if (validList.length > 0) {
           setSelectedId(validList[0]._id || validList[0].id || "");
         }
@@ -62,6 +79,7 @@ function ProductsQuickBar() {
           >
             Product Details
           </Link>
+
           <Link
             to={`/products/edit/${selectedId}`}
             style={{
@@ -86,6 +104,7 @@ function ProductsQuickBar() {
       {products.slice(0, 5).map((p) => {
         const pid = p._id || p.id;
         const isSelected = pid === selectedId;
+
         return (
           <Link
             key={pid}
@@ -96,7 +115,9 @@ function ProductsQuickBar() {
               padding: "6px 12px",
               borderRadius: "9999px",
               backgroundColor: isSelected ? "#e0f2fe" : "#f8fafc",
-              border: isSelected ? "1px solid #0284c7" : "1px solid #cbd5e1",
+              border: isSelected
+                ? "1px solid #0284c7"
+                : "1px solid #cbd5e1",
               color: "#0f172a",
               textDecoration: "none",
             }}
@@ -109,6 +130,7 @@ function ProductsQuickBar() {
   );
 }
 
+// Displays the default home page content.
 function HomePlaceholder() {
   return (
     <div
@@ -127,40 +149,36 @@ function HomePlaceholder() {
   );
 }
 
+// Wraps all pages with the shared layout.
+function AppLayout() {
+  return (
+    <MainLayout>
+      <ProductsQuickBar />
+      <Outlet />
+    </MainLayout>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <div
-        style={{
-          boxSizing: "border-box",
-          minHeight: "100vh",
-          backgroundColor: "#f1f5f9",
-          color: "#0f172a",
-          padding: "24px",
-        }}
-      >
-        <ProductsQuickBar />
-
-        <Routes>
+      <Routes>
+        <Route element={<AppLayout />}>
           <Route path="/" element={<HomePlaceholder />} />
           <Route path="/products/:id" element={<ProductDetails />} />
           <Route path="/products/edit/:id" element={<EditProduct />} />
-          <Route
-            path="/checkout"
-            element={<Checkout />}
-          />
-
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/wishlist" element={<Wishlist />} />
           <Route
             path="/order-success/:orderId"
             element={<OrderSuccess />}
           />
-
           <Route
             path="/orders/:orderId"
             element={<OrderTracking />}
           />
-        </Routes>
-      </div>
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }
