@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 
 import { getProducts } from "./api/products.api";
+import { getWishlist } from "./api/wishlist.api";
 
 import ProductDetails from "./pages/ProductDetails";
 import EditProduct from "./pages/EditProduct";
@@ -151,10 +152,28 @@ function HomePlaceholder() {
 
 // Wraps all pages with the shared layout.
 function AppLayout() {
+  const [wishlistCount, setWishlistCount] = useState(0);
+
+  // Load the initial wishlist count when the app layout mounts.
+  useEffect(() => {
+    const fetchWishlistCount = async () => {
+      try {
+        const response = await getWishlist();
+        const products = response.data?.wishlist?.products || [];
+
+        setWishlistCount(products.length);
+      } catch (error) {
+        console.error("Failed to fetch wishlist count:", error);
+      }
+    };
+
+    fetchWishlistCount();
+  }, []);
+
   return (
-    <MainLayout>
+    <MainLayout wishlistCount={wishlistCount}>
       <ProductsQuickBar />
-      <Outlet />
+      <Outlet context={{ onUpdateWishlistCount: setWishlistCount }} />
     </MainLayout>
   );
 }

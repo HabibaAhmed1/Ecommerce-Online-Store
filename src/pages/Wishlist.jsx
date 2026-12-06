@@ -1,9 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import {
-  Heart,
-  ShoppingCart,
   Trash2,
   Loader2,
   AlertCircle,
@@ -16,6 +14,9 @@ import {
   clearWishlist,
 } from "../api/wishlist.api";
 import { addToCart } from "../api/cart.api";
+
+import EmptyWishlist from "../components/wishlist/EmptyWishlist";
+import WishlistList from "../components/wishlist/WishlistList";
 
 const Wishlist = () => {
   const { onUpdateWishlistCount } = useOutletContext();
@@ -34,7 +35,7 @@ const Wishlist = () => {
     onUpdateWishlistCount?.(wishlist.length);
   }, [wishlist, onUpdateWishlistCount]);
 
-  // Clear the previous notification timer before displaying a new one.
+  // Display a notification and clear any previous timer.
   const showNotification = (message, type = "success") => {
     if (notificationTimer.current) {
       clearTimeout(notificationTimer.current);
@@ -48,6 +49,7 @@ const Wishlist = () => {
     }, 3000);
   };
 
+  // Clean up the notification timer when the page unmounts.
   useEffect(() => {
     return () => {
       if (notificationTimer.current) {
@@ -56,6 +58,7 @@ const Wishlist = () => {
     };
   }, []);
 
+  // Fetch wishlist data from the API.
   const fetchWishlist = useCallback(async () => {
     try {
       setLoading(true);
@@ -90,6 +93,7 @@ const Wishlist = () => {
     fetchWishlist();
   }, [fetchWishlist]);
 
+  // Remove a product from the wishlist.
   const handleRemove = async (productId) => {
     try {
       setActionLoadingId(productId);
@@ -116,6 +120,7 @@ const Wishlist = () => {
     }
   };
 
+  // Move a product from the wishlist to the cart.
   const handleAddToCart = async (productId) => {
     try {
       setActionLoadingId(productId);
@@ -148,6 +153,7 @@ const Wishlist = () => {
     }
   };
 
+  // Clear all products from the wishlist.
   const handleClearWishlist = async () => {
     if (wishlist.length === 0) return;
 
@@ -170,6 +176,7 @@ const Wishlist = () => {
     }
   };
 
+  // Format product prices in Egyptian Pounds.
   const formatEgp = (amount) => {
     const num = Number(amount);
 
@@ -274,123 +281,19 @@ const Wishlist = () => {
 
       {/* Empty State */}
       {!loading && !error && wishlist.length === 0 && (
-        <div className="flex min-h-[380px] flex-col items-center justify-center rounded-xl px-6 py-16 text-center">
-          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-slate-200/70 text-slate-400 dark:bg-slate-800/80 dark:text-slate-400">
-            <Heart className="h-6 w-6 stroke-[1.75]" />
-          </div>
-
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            Your wishlist is empty
-          </h2>
-
-          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Save items you love to your wishlist. They&apos;ll be waiting for
-            you here.
-          </p>
-
-          <Link
-            to="/shop"
-            className="mt-6 inline-flex items-center justify-center rounded-md bg-[#5238E8] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#462CD9]"
-          >
-            Browse Products
-          </Link>
-        </div>
+        <EmptyWishlist />
       )}
 
-      {/* Populated Wishlist Grid */}
+      {/* Populated Wishlist */}
       {!loading && wishlist.length > 0 && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {wishlist.map((item) => {
-            const product = item.product || item;
-            const productId = product._id || product.id;
-
-            const imageUrl =
-              product.image ||
-              product.images?.[0]?.url ||
-              (typeof product.images?.[0] === "string"
-                ? product.images[0]
-                : "");
-
-            const hasDiscount =
-              Number(product.discountPrice) > 0 &&
-              Number(product.discountPrice) < Number(product.price);
-
-            const displayPrice = hasDiscount
-              ? product.discountPrice
-              : product.price;
-
-            const originalPrice = hasDiscount ? product.price : null;
-            const isBusy = actionLoadingId === productId || clearing;
-
-            return (
-              <article
-                key={productId}
-                className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm transition hover:border-slate-300 dark:border-slate-800/90 dark:bg-[#13182B] dark:hover:border-slate-700"
-              >
-                {/* Product Image */}
-                <div className="h-52 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
-                  {imageUrl ? (
-                    <img
-                      src={imageUrl}
-                      alt={product.name || product.title || "Product"}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-slate-400">
-                      <ShoppingCart className="h-10 w-10" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Product Details & Actions */}
-                <div className="p-4">
-                  <h2 className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                    {product.name || product.title || "Product"}
-                  </h2>
-
-                  <div className="mt-1.5 flex items-baseline gap-2">
-                    <span className="text-xs font-bold text-[#6366F1] dark:text-[#818CF8]">
-                      {formatEgp(displayPrice)}
-                    </span>
-
-                    {originalPrice !== null && (
-                      <span className="text-[11px] text-slate-400 line-through dark:text-slate-500">
-                        {formatEgp(originalPrice)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-4 flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleAddToCart(productId)}
-                      disabled={isBusy}
-                      className="flex h-9 flex-1 items-center justify-center gap-2 rounded-md bg-[#5238E8] px-4 text-xs font-semibold text-white transition hover:bg-[#462CD9] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {actionLoadingId === productId ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <ShoppingCart className="h-3.5 w-3.5" />
-                      )}
-
-                      <span>Add to Cart</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(productId)}
-                      disabled={isBusy}
-                      aria-label={`Remove ${product.name || "product"} from wishlist`}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-rose-500 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700/80 dark:bg-[#1A2038] dark:text-rose-400 dark:hover:bg-rose-950/40"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <WishlistList
+          wishlist={wishlist}
+          onAddToCart={handleAddToCart}
+          onRemove={handleRemove}
+          actionLoadingId={actionLoadingId}
+          clearing={clearing}
+          formatEgp={formatEgp}
+        />
       )}
     </section>
   );
