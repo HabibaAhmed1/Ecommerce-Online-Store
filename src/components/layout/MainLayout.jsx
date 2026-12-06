@@ -1,11 +1,12 @@
 
+
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
-const MainLayout = ({ children }) => {
+const MainLayout = ({ children, wishlistCount }) => {
   return (
     <div className="min-h-screen w-full">
-      <Navbar />
+      <Navbar wishlistCount={wishlistCount} />
 
       <main
         style={{
@@ -26,5 +27,3 @@ const MainLayout = ({ children }) => {
 };
 
 export default MainLayout;
-
-
