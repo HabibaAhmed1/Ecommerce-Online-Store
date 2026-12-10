@@ -1,7 +1,10 @@
 
 import { useState } from "react";
 import { useTheme } from "../../hooks/useTheme";
+import { useAuth } from "../../context/AuthContext";
+
 import { NavLink, Link } from "react-router-dom";
+
 import {
   Search,
   Moon,
@@ -10,24 +13,32 @@ import {
   ShoppingCart,
   User,
   X,
+  Menu,
 } from "lucide-react";
 
 const Navbar = ({
-  wishlistCount,
+  wishlistCount = 0,
   cartCount = 0,
-  userName = "admin",
 }) => {
   const { theme, toggleTheme } = useTheme();
+  const { user, isAuthenticated, logout } = useAuth();
+
   const isDark = theme === "dark";
 
-  // Controls search input visibility and value
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Styles for the four circular icon controls
+  const userName = isAuthenticated
+    ? user?.username ||
+      user?.name ||
+      user?.email?.split("@")[0] ||
+      "Account"
+    : "Login";
+
   const iconButtonClass = isDark
-    ? "w-8 h-8 rounded-full border border-slate-700 !bg-black flex items-center justify-center !text-white hover:!bg-black active:!bg-black active:!text-[#aa3bff] focus:!bg-black [&_svg]:transition-colors transition-colors duration-200"
-    : "w-8 h-8 rounded-full border border-slate-200/80 !bg-gray-100 flex items-center justify-center text-[#334155] hover:!bg-white active:!bg-white hover:border-slate-300 hover:text-[#0F172A] transition-colors duration-200";
+    ? "w-10 h-10 rounded-full border border-slate-700 bg-black flex items-center justify-center text-white hover:bg-slate-800 transition-colors"
+    : "w-10 h-10 rounded-full border border-slate-200 bg-gray-50 flex items-center justify-center text-[#334155] hover:bg-gray-100 transition-colors";
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -35,6 +46,10 @@ const Navbar = ({
     { name: "My Orders", path: "/orders" },
     { name: "Wishlist", path: "/wishlist" },
   ];
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <header
@@ -44,43 +59,41 @@ const Navbar = ({
           : "bg-white border-slate-200/60"
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-14 h-[72px] flex items-center justify-between gap-6">
-        {/* 1. Logo */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-14 h-[72px] flex items-center justify-between gap-4">
+
+        {/* Logo */}
         <Link
           to="/"
-          className="flex items-center gap-2 shrink-0 select-none"
+          className="flex flex-col shrink-0 select-none leading-none"
         >
-          <div className="flex flex-col leading-none">
-            <span
-              className={`text-[15px] font-black tracking-tight ${
-                isDark ? "text-white" : "text-[#0F172A]"
-              }`}
-            >
-              KODA
-            </span>
+          <span
+            className={`text-[15px] font-black ${
+              isDark ? "text-white" : "text-[#0F172A]"
+            }`}
+          >
+            KODA
+          </span>
 
-            <span
-              className={`text-[14px] font-extrabold tracking-tight mt-[1px] ${
-                isDark ? "text-white" : "text-[#0F172A]"
-              }`}
-            >
-              STORE
-            </span>
+          <span
+            className={`text-[14px] font-extrabold mt-[1px] ${
+              isDark ? "text-white" : "text-[#0F172A]"
+            }`}
+          >
+            STORE
+          </span>
 
-            <span
-              className={`text-[6px] font-bold tracking-[0.14em] uppercase mt-[1.5px] ${
-                isDark ? "text-slate-400" : "text-[#334155]"
-              }`}
-            >
-              ONLINE STORE
-            </span>
-          </div>
+          <span
+            className={`text-[6px] font-bold tracking-[0.14em] uppercase mt-[1.5px] ${
+              isDark ? "text-slate-400" : "text-[#334155]"
+            }`}
+          >
+            ONLINE STORE
+          </span>
         </Link>
 
-        {/* 2. Center Navigation */}
+        {/* Desktop Navigation */}
         <nav
-          aria-label="Primary Navigation"
-          className={`hidden md:flex items-center border rounded-full p-1 shadow-[0_2px_8px_rgba(15,23,42,0.035)] transition-colors duration-200 ${
+          className={`hidden md:flex items-center border rounded-full p-1 ${
             isDark
               ? "bg-slate-900 border-slate-700"
               : "bg-white border-slate-200/80"
@@ -91,12 +104,12 @@ const Navbar = ({
               key={link.path}
               to={link.path}
               className={({ isActive }) =>
-                `px-4 py-1.5 rounded-full text-[13px] transition-all duration-200 ${
+                `px-4 py-1.5 rounded-full text-[13px] transition-all ${
                   isActive
-                    ? "bg-gradient-to-r from-[#5238E8] to-[#462CD9] text-white font-semibold shadow-[0_2px_6px_rgba(70,44,217,0.28)]"
+                    ? "bg-gradient-to-r from-[#5238E8] to-[#462CD9] text-white font-semibold"
                     : isDark
-                      ? "text-slate-300 font-medium hover:text-[#c084fc]"
-                      : "text-[#475569] font-medium hover:text-[#c084fc]"
+                      ? "text-slate-300 hover:text-purple-400"
+                      : "text-slate-600 hover:text-purple-500"
                 }`
               }
             >
@@ -105,124 +118,247 @@ const Navbar = ({
           ))}
         </nav>
 
-        {/* 3. Action Icons and User Profile */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Search */}
-          <div className="flex items-center">
-            {isSearchOpen ? (
-              <div
-                className={`w-44 h-10 px-4 rounded-full flex items-center gap-2 transition-all duration-300 ${
-                  isDark ? "bg-slate-900" : "bg-gray-100"
-                }`}
-              >
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search"
-                  autoFocus
-                  className={`w-full min-w-0 px-1 bg-transparent border-0 outline-none ring-0 text-[12px] font-light placeholder:font-light ${
-                    isDark
-                      ? "text-white placeholder:text-slate-500"
-                      : "text-slate-700 placeholder:text-slate-400"
-                  }`}
-                />
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    setSearchQuery("");
-                  }}
-                  aria-label="Close Search"
-                  title="Close Search"
-                  className={`shrink-0 transition-colors ${
-                    isDark
-                      ? "text-slate-400 hover:text-purple-400"
-                      : "text-slate-500 hover:text-purple-500"
-                  }`}
-                >
-                  <X className="w-[15px] h-[15px]" />
-                </button>
-              </div>
-            ) : (
+          {/* Search */}
+          {isSearchOpen ? (
+            <div
+              className={`w-44 h-10 px-4 rounded-full flex items-center gap-2 ${
+                isDark ? "bg-slate-900" : "bg-gray-100"
+              }`}
+            >
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search"
+                autoFocus
+                className="w-full min-w-0 bg-transparent outline-none text-xs"
+              />
+
               <button
                 type="button"
-                aria-label="Open Search"
-                title="Search"
-                onClick={() => setIsSearchOpen(true)}
-                className={iconButtonClass}
+                onClick={() => {
+                  setIsSearchOpen(false);
+                  setSearchQuery("");
+                }}
               >
-                <Search className="w-[14px] h-[14px] stroke-[1.85]" />
+                <X size={15} />
               </button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              className={iconButtonClass}
+              aria-label="Search"
+            >
+              <Search size={16} />
+            </button>
+          )}
 
-          {/* Theme Toggle */}
+          {/* Theme */}
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={
-              isDark ? "Switch to light mode" : "Switch to dark mode"
-            }
-            title={isDark ? "Light Mode" : "Dark Mode"}
             className={iconButtonClass}
+            aria-label="Toggle theme"
           >
-            {isDark ? (
-              <Sun className="w-[14px] h-[14px] stroke-[1.85]" />
-            ) : (
-              <Moon className="w-[14px] h-[14px] stroke-[1.85]" />
-            )}
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           {/* Wishlist */}
           <Link
             to="/wishlist"
-            aria-label="Wishlist"
             className={`relative ${iconButtonClass}`}
+            aria-label="Wishlist"
           >
-            <Heart className="w-[14px] h-[14px] stroke-[1.85]" />
+            <Heart size={16} />
 
             {wishlistCount > 0 && (
-              <span className="-top-1.5 -right-1.5 absolute min-w-[16px] h-[16px] px-1 rounded-full bg-gradient-to-r from-[#5238E8] to-[#462CD9] text-white text-[9.5px] font-bold leading-none flex items-center justify-center shadow-2xs">
+              <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] text-white text-[9px] flex items-center justify-center">
                 {wishlistCount}
               </span>
             )}
           </Link>
 
-          {/* Shopping Cart */}
+          {/* Cart */}
           <Link
             to="/cart"
-            aria-label="Shopping Cart"
             className={`relative ${iconButtonClass}`}
+            aria-label="Shopping Cart"
           >
-            <ShoppingCart className="w-[14px] h-[14px] stroke-[1.85]" />
+            <ShoppingCart size={16} />
 
             {cartCount > 0 && (
-              <span className="-top-1.5 -right-1.5 absolute min-w-[16px] h-[16px] px-1 rounded-full bg-gradient-to-r from-[#5238E8] to-[#462CD9] text-white text-[9.5px] font-bold leading-none flex items-center justify-center shadow-2xs">
+              <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] text-white text-[9px] flex items-center justify-center">
                 {cartCount}
               </span>
             )}
           </Link>
 
-          {/* User Profile */}
+          {/* User */}
+          {isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/profile"
+                className={`h-10 px-3 rounded-full border flex items-center gap-1.5 text-xs ${
+                  isDark
+                    ? "border-slate-700 bg-slate-900 text-slate-200"
+                    : "border-slate-200 bg-white text-slate-700"
+                }`}
+              >
+                <User size={15} />
+                <span className="max-w-24 truncate">
+                  {userName}
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={logout}
+                className="text-xs font-medium text-rose-500 hover:text-rose-600"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="h-10 px-3 rounded-full bg-[#5238E8] text-white flex items-center gap-1.5 text-xs"
+            >
+              <User size={15} />
+              Login
+            </Link>
+          )}
+        </div>
+
+        {/* Mobile Actions */}
+        <div className="flex md:hidden items-center gap-2">
+
+          {/* Mobile Cart */}
           <Link
-            to="/profile"
-            className={`h-8 px-3.5 rounded-full border flex items-center gap-1.5 text-[12.5px] font-medium transition-colors duration-200 ${
-              isDark
-                ? "border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500 hover:text-white"
-                : "border-slate-200/80 bg-white text-[#334155] hover:border-slate-300 hover:text-[#0F172A]"
-            }`}
+            to="/cart"
+            className={`relative ${iconButtonClass}`}
+            aria-label="Shopping Cart"
           >
-            <User
-              className={`w-[14px] h-[14px] stroke-[1.8] ${
-                isDark ? "text-slate-300" : "text-[#475569]"
-              }`}
-            />
-            <span>{userName}</span>
+            <ShoppingCart size={19} />
+
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] text-white text-[9px] flex items-center justify-center">
+                {cartCount}
+              </span>
+            )}
           </Link>
+
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={() =>
+              setIsMobileMenuOpen((prev) => !prev)
+            }
+            className={iconButtonClass}
+            aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? (
+              <X size={20} />
+            ) : (
+              <Menu size={20} />
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Dropdown Menu */}
+      {isMobileMenuOpen && (
+        <div
+          className={`md:hidden border-t shadow-lg ${
+            isDark
+              ? "bg-slate-950 border-slate-800"
+              : "bg-white border-slate-200"
+          }`}
+        >
+          <nav className="flex flex-col p-4 gap-2">
+
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.path}
+                to={link.path}
+                onClick={closeMobileMenu}
+                className={({ isActive }) =>
+                  `px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-[#5238E8] text-white"
+                      : isDark
+                        ? "text-slate-200 hover:bg-slate-800"
+                        : "text-slate-700 hover:bg-gray-100"
+                  }`
+                }
+              >
+                {link.name}
+              </NavLink>
+            ))}
+
+            <div
+              className={`my-2 border-t ${
+                isDark ? "border-slate-800" : "border-slate-200"
+              }`}
+            />
+
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/profile"
+                  onClick={closeMobileMenu}
+                  className={`px-4 py-3 rounded-xl flex items-center gap-2 text-sm ${
+                    isDark
+                      ? "text-slate-200 hover:bg-slate-800"
+                      : "text-slate-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <User size={17} />
+                  {userName}
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    closeMobileMenu();
+                  }}
+                  className="px-4 py-3 rounded-xl text-left text-sm text-rose-500 hover:bg-rose-50/10"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                onClick={closeMobileMenu}
+                className="px-4 py-3 rounded-xl bg-[#5238E8] text-white text-sm text-center"
+              >
+                Login
+              </Link>
+            )}
+
+            {/* Mobile Theme */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className={`px-4 py-3 rounded-xl flex items-center gap-2 text-sm ${
+                isDark
+                  ? "text-slate-200 hover:bg-slate-800"
+                  : "text-slate-700 hover:bg-gray-100"
+              }`}
+            >
+              {isDark ? <Sun size={17} /> : <Moon size={17} />}
+              {isDark ? "Light Mode" : "Dark Mode"}
+            </button>
+          </nav>
+        </div>
+      )}
     </header>
   );
 };
