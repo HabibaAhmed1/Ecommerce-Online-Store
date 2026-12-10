@@ -1,21 +1,18 @@
 
-
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 const MainLayout = ({ children, wishlistCount }) => {
   return (
-    <div className="min-h-screen w-full">
+    <div className="min-h-screen w-full m-0 p-0">
       <Navbar wishlistCount={wishlistCount} />
 
       <main
+        className="m-0 min-h-screen w-full p-0"
         style={{
           boxSizing: "border-box",
-          minHeight: "100vh",
-          width: "100%",
           backgroundColor: "var(--bg-app)",
           color: "var(--text-primary)",
-          padding: "24px",
         }}
       >
         {children}

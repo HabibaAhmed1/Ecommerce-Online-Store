@@ -1,0 +1,41 @@
+.card{
+    text-align: center;
+    padding: 15px;
+    margin-top: 25px;
+transition: 0.4s all;
+}
+.card-link {
+    text-decoration: none;
+    color: inherit;
+}
+.card .icon{
+    font-size: 28px;
+    background-color: #E0E7FF;
+    color: #564EE6;
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+    margin-top: 20px;
+}
+
+.card h3{
+    color: #1d293d;
+    font-size: 16px;
+    margin-top: 15px;
+    font-weight: 500;
+    text-decoration: none;
+}
+.card p{
+    color: #90a1b9;
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 10px;
+}
+
+.card:hover{
+    border: 1px solid #564EE6;
+}

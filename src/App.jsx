@@ -1,16 +1,22 @@
 
 import { useEffect, useState } from "react";
+import Profile from "./pages/profile/Profile";
 import {
-  BrowserRouter,
   Routes,
   Route,
   Link,
   Outlet,
+  useLocation,
 } from "react-router-dom";
+
+import { useAuth } from "./context/AuthContext";
 
 import { getProducts } from "./api/products.api";
 import { getWishlist } from "./api/wishlist.api";
 
+// Pages
+import Home from "./pages/home/Home";
+import Login from "./pages/auth/login/Login";
 import ProductDetails from "./pages/ProductDetails";
 import EditProduct from "./pages/EditProduct";
 import Checkout from "./pages/Checkout";
@@ -18,19 +24,23 @@ import OrderSuccess from "./pages/OrderSuccess";
 import OrderTracking from "./pages/OrderTracking";
 import Wishlist from "./pages/Wishlist";
 
+// Layout & Routes
 import MainLayout from "./components/Layout/MainLayout";
+import ProtectedRoutes from "./components/ProtectedRoutes";
 
 import "./App.css";
 import "./styles/checkout.css";
 
-// Displays quick links to available products.
+// Products Quick Bar
 function ProductsQuickBar() {
   const [products, setProducts] = useState([]);
   const [selectedId, setSelectedId] = useState("");
 
   useEffect(() => {
-    getProducts()
-      .then((res) => {
+    const fetchProducts = async () => {
+      try {
+        const res = await getProducts();
+
         const list =
           res.data?.products ||
           res.data?.data?.products ||
@@ -42,10 +52,16 @@ function ProductsQuickBar() {
         setProducts(validList);
 
         if (validList.length > 0) {
-          setSelectedId(validList[0]._id || validList[0].id || "");
+          setSelectedId(
+            validList[0]._id || validList[0].id || ""
+          );
         }
-      })
-      .catch(() => {});
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      }
+    };
+
+    fetchProducts();
   }, []);
 
   return (
@@ -68,42 +84,29 @@ function ProductsQuickBar() {
         <>
           <Link
             to={`/products/${selectedId}`}
-            style={{
-              padding: "8px 14px",
-              borderRadius: "10px",
-              backgroundColor: "#0f172a",
-              color: "#ffffff",
-              textDecoration: "none",
-              fontSize: "14px",
-              fontWeight: 600,
-            }}
+            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
           >
             Product Details
           </Link>
 
           <Link
             to={`/products/edit/${selectedId}`}
-            style={{
-              padding: "8px 14px",
-              borderRadius: "10px",
-              background: "linear-gradient(135deg, #06b6d4, #2563eb)",
-              color: "#ffffff",
-              textDecoration: "none",
-              fontSize: "14px",
-              fontWeight: 600,
-            }}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
           >
             Edit Product
           </Link>
         </>
       ) : (
-        <span style={{ color: "#475569", fontSize: "14px" }}>
+        <span className="text-sm text-slate-500">
           Loading products from API...
         </span>
       )}
 
-      {products.slice(0, 5).map((p) => {
-        const pid = p._id || p.id;
+      {products.slice(0, 5).map((product) => {
+        const pid = product._id || product.id;
+
+        if (!pid) return null;
+
         const isSelected = pid === selectedId;
 
         return (
@@ -111,19 +114,13 @@ function ProductsQuickBar() {
             key={pid}
             to={`/products/${pid}`}
             onClick={() => setSelectedId(pid)}
-            style={{
-              fontSize: "12px",
-              padding: "6px 12px",
-              borderRadius: "9999px",
-              backgroundColor: isSelected ? "#e0f2fe" : "#f8fafc",
-              border: isSelected
-                ? "1px solid #0284c7"
-                : "1px solid #cbd5e1",
-              color: "#0f172a",
-              textDecoration: "none",
-            }}
+            className={`rounded-full border px-3 py-1.5 text-xs ${
+              isSelected
+                ? "border-sky-500 bg-sky-100"
+                : "border-slate-300 bg-slate-50"
+            }`}
           >
-            {p.name || pid}
+            {product.name || pid}
           </Link>
         );
       })}
@@ -131,74 +128,117 @@ function ProductsQuickBar() {
   );
 }
 
-// Displays the default home page content.
-function HomePlaceholder() {
-  return (
-    <div
-      style={{
-        boxSizing: "border-box",
-        textAlign: "left",
-        padding: "24px",
-        backgroundColor: "#ffffff",
-        color: "#0f172a",
-        borderRadius: "16px",
-        border: "1px solid #e2e8f0",
-      }}
-    >
-      Select a product from the top bar to view details or edit it.
-    </div>
-  );
-}
-
-// Wraps all pages with the shared layout.
+// Shared Layout
 function AppLayout() {
   const [wishlistCount, setWishlistCount] = useState(0);
 
-  // Load the initial wishlist count when the app layout mounts.
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  const showProductsBar =
+    location.pathname.startsWith("/products/");
+
   useEffect(() => {
+    if (!isAuthenticated) {
+      setWishlistCount(0);
+      return;
+    }
+
     const fetchWishlistCount = async () => {
       try {
         const response = await getWishlist();
-        const products = response.data?.wishlist?.products || [];
+
+        const products =
+          response.data?.wishlist?.products || [];
 
         setWishlistCount(products.length);
       } catch (error) {
-        console.error("Failed to fetch wishlist count:", error);
+        console.error(
+          "Failed to fetch wishlist count:",
+          error
+        );
       }
     };
 
     fetchWishlistCount();
-  }, []);
+  }, [isAuthenticated]);
 
   return (
     <MainLayout wishlistCount={wishlistCount}>
-      <ProductsQuickBar />
-      <Outlet context={{ onUpdateWishlistCount: setWishlistCount }} />
+
+      {showProductsBar && <ProductsQuickBar />}
+
+      <Outlet
+        context={{
+          onUpdateWishlistCount: setWishlistCount,
+        }}
+      />
+
     </MainLayout>
   );
 }
 
+// App Routes
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<HomePlaceholder />} />
-          <Route path="/products/:id" element={<ProductDetails />} />
-          <Route path="/products/edit/:id" element={<EditProduct />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/wishlist" element={<Wishlist />} />
+    <Routes>
+
+      {/* Shared Layout: Navbar + Footer */}
+      <Route element={<AppLayout />}>
+
+        {/* Home Page */}
+        <Route
+          path="/"
+          element={<Home />}
+        />
+
+        {/* Login Page */}
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route path="/profile" element={<Profile />} />
+        
+        {/* Public Product Pages */}
+        <Route
+          path="/products/:id"
+          element={<ProductDetails />}
+        />
+
+        <Route
+          path="/products/edit/:id"
+          element={<EditProduct />}
+        />
+
+        {/* Protected Pages */}
+        <Route element={<ProtectedRoutes />}>
+
+          <Route
+            path="/checkout"
+            element={<Checkout />}
+          />
+
+          <Route
+            path="/wishlist"
+            element={<Wishlist />}
+          />
+
           <Route
             path="/order-success/:orderId"
             element={<OrderSuccess />}
           />
+
           <Route
             path="/orders/:orderId"
             element={<OrderTracking />}
           />
+
         </Route>
-      </Routes>
-    </BrowserRouter>
+
+      </Route>
+
+    </Routes>
   );
 }
 

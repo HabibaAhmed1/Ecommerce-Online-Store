@@ -1,0 +1,64 @@
+
+import { Link } from "react-router-dom";
+import { FiSmartphone, FiArrowUpRight } from "react-icons/fi";
+
+const categories = [
+  {
+    title: "Electronics",
+    subtitle: "Explore electronics",
+    count: "18 products",
+    icon: <FiSmartphone />,
+    link: "/shop",
+  },
+  {
+    title: "أجهزة إلكترونية",
+    subtitle: "اكتشف الأجهزة الإلكترونية",
+    count: "1 product",
+    icon: <FiSmartphone />,
+    link: "/shop",
+  },
+];
+
+export default function CategoriesSection() {
+  return (
+    <section className="bg-white px-5 py-16 md:py-20">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-10 text-center">
+          <h2 className="mb-2 text-2xl font-bold text-slate-900 md:text-3xl">
+            Shop by Category
+          </h2>
+          <p className="text-sm text-slate-500">
+            Browse our wide range of categories
+          </p>
+        </div>
+
+        <div className="mx-auto grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2">
+          {categories.map((category) => (
+            <Link
+              to={category.link}
+              key={category.title}
+              className="group flex min-h-44 flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#6b4ce6] hover:shadow-md"
+            >
+              <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-2xl text-[#6045df]">
+                {category.icon}
+              </span>
+
+              <h3 className="mb-1 font-semibold text-slate-800">
+                {category.title}
+              </h3>
+
+              <p className="mb-2 text-xs text-slate-500">
+                {category.subtitle}
+              </p>
+
+              <span className="flex items-center gap-1 text-xs font-medium text-[#6045df]">
+                {category.count}
+                <FiArrowUpRight />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
