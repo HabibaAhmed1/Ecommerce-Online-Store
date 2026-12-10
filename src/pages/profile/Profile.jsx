@@ -16,6 +16,8 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { logout as logoutApi } from "../../api/auth.api";
 
+import ProfileSection from "../../components/profile/ProfileSection";
+
 export default function Profile() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -24,9 +26,8 @@ export default function Profile() {
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // User information
   const [name, setName] = useState(
-    user?.name || user?.fullName || "Customer"
+    user?.name || user?.fullName || user?.username || "Customer"
   );
 
   const [email, setEmail] = useState(user?.email || "");
@@ -35,7 +36,6 @@ export default function Profile() {
     user?.phone || user?.phoneNumber || ""
   );
 
-  // Addresses
   const [addresses, setAddresses] = useState([]);
 
   const [address, setAddress] = useState({
@@ -46,47 +46,53 @@ export default function Profile() {
     postalCode: "",
   });
 
-  // Password
   const [passwords, setPasswords] = useState({
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
 
-  const inputStyle =
-    "w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+  // Theme-aware text colors
+  const primaryText = "text-[var(--text-primary)]";
+  const secondaryText = "text-[var(--text-secondary)]";
+  const mutedText = "text-[var(--text-muted)]";
 
-  // Logout
+  // Input styling
+  const inputStyle = `
+    w-full rounded-lg border border-[var(--border-app)]
+    bg-[var(--bg-surface)] px-4 py-3 text-sm
+    text-[var(--text-primary)] outline-none transition
+    placeholder:text-[var(--text-muted)]
+    focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20
+  `;
+
+  const secondaryButton = `
+    rounded-lg border border-indigo-500 px-4 py-2
+    text-sm font-medium text-indigo-500 transition
+    hover:bg-indigo-500/10
+  `;
+
   const handleLogout = async () => {
     if (loggingOut) return;
 
     setLoggingOut(true);
 
     try {
-      // Call backend logout API
       await logoutApi();
     } catch (error) {
       console.error("Backend logout error:", error);
     } finally {
-      // Clear local authentication state
       logout();
-
-      // Redirect to login
       navigate("/login", { replace: true });
     }
   };
 
-  // Edit profile
   const handleProfileSubmit = (e) => {
     e.preventDefault();
-
-    // This currently updates the local UI only.
     setEditing(false);
-
     alert("Profile editing is not connected to the API yet.");
   };
 
-  // Address input
   const handleAddressChange = (e) => {
     setAddress((prev) => ({
       ...prev,
@@ -94,7 +100,6 @@ export default function Profile() {
     }));
   };
 
-  // Add address
   const handleAddAddress = (e) => {
     e.preventDefault();
 
@@ -118,14 +123,12 @@ export default function Profile() {
     });
   };
 
-  // Delete address
   const handleDeleteAddress = (index) => {
     setAddresses((prev) =>
       prev.filter((_, i) => i !== index)
     );
   };
 
-  // Password input
   const handlePasswordChange = (e) => {
     setPasswords((prev) => ({
       ...prev,
@@ -133,7 +136,6 @@ export default function Profile() {
     }));
   };
 
-  // Change password
   const handlePasswordSubmit = (e) => {
     e.preventDefault();
 
@@ -146,52 +148,49 @@ export default function Profile() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] px-4 py-8 md:px-8">
-
+    <div className="min-h-screen w-full bg-[var(--bg-app)] px-4 py-8 transition-colors duration-200 md:px-8">
       <div className="mx-auto max-w-[864px]">
 
-        {/* Page title */}
-        <h1 className="mb-8 text-2xl font-bold text-slate-800">
+        {/* Page Title */}
+        <h1 className={`mb-8 text-2xl font-bold text-[var(--heading-color)]`}>
           My Profile
         </h1>
 
-        {/* Profile information */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white p-6">
-
+        {/* Profile Information */}
+        <ProfileSection
+          title="Personal Information"
+          icon={<FaUser />}
+        >
           <div className="mb-6 flex items-center gap-4">
-
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-indigo-50">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[var(--border-app)] bg-indigo-500/10">
               <FaUser className="text-4xl text-indigo-500" />
             </div>
 
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-slate-800">
+              <h2 className={`text-lg font-semibold ${primaryText}`}>
                 {name}
               </h2>
 
-              <p className="break-all text-sm text-slate-500">
+              <p className={`break-all text-sm ${mutedText}`}>
                 {email}
               </p>
 
-              <p className="mt-1 text-xs text-indigo-600">
+              <p className="mt-1 text-xs text-indigo-500">
                 {user?.role || "Customer"}
               </p>
             </div>
-
           </div>
 
-          <div className="mb-6 space-y-3 text-sm text-slate-600">
-
+          <div className={`mb-6 space-y-3 text-sm ${secondaryText}`}>
             <p className="flex items-center gap-3">
-              <FaEnvelope className="shrink-0 text-slate-400" />
+              <FaEnvelope className="shrink-0 text-indigo-500" />
               {email}
             </p>
 
             <p className="flex items-center gap-3">
-              <FaPhone className="shrink-0 text-slate-400" />
+              <FaPhone className="shrink-0 text-indigo-500" />
               {phone || "No phone number"}
             </p>
-
           </div>
 
           {editing && (
@@ -235,35 +234,30 @@ export default function Profile() {
           <button
             type="button"
             onClick={() => setEditing((prev) => !prev)}
-            className="rounded-lg border border-indigo-500 px-4 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50"
+            className={secondaryButton}
           >
             {editing ? "Cancel Editing" : "Edit Profile"}
           </button>
-
-        </section>
+        </ProfileSection>
 
         {/* Addresses */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white p-6">
-
-          <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold text-slate-800">
-            <FaMapMarkerAlt className="text-indigo-500" />
-            Addresses
-          </h2>
-
+        <ProfileSection
+          title="Addresses"
+          icon={<FaMapMarkerAlt />}
+        >
           {addresses.length === 0 ? (
-            <p className="mb-4 text-sm text-slate-500">
+            <p className={`mb-4 text-sm ${mutedText}`}>
               No addresses yet.
             </p>
           ) : (
             <div className="mb-5 space-y-3">
-
               {addresses.map((item, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-4"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-app)] bg-[var(--bg-surface)] p-4"
                 >
-                  <div className="text-sm text-slate-600">
-                    <p className="font-semibold text-slate-800">
+                  <div className={`text-sm ${secondaryText}`}>
+                    <p className={`font-semibold ${primaryText}`}>
                       {item.city}, {item.country}
                     </p>
 
@@ -277,21 +271,18 @@ export default function Profile() {
                   <button
                     type="button"
                     onClick={() => handleDeleteAddress(index)}
-                    className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                    className="rounded-lg p-2 text-red-500 hover:bg-red-500/10"
                     aria-label="Delete address"
                   >
                     <FaTrash />
                   </button>
                 </div>
               ))}
-
             </div>
           )}
 
           <form onSubmit={handleAddAddress}>
-
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
               <input
                 name="country"
                 value={address.country}
@@ -334,7 +325,6 @@ export default function Profile() {
                 placeholder="Postal code"
                 className={`${inputStyle} sm:col-span-2`}
               />
-
             </div>
 
             <button
@@ -344,25 +334,19 @@ export default function Profile() {
               <FaPlus />
               Add Address
             </button>
-
           </form>
+        </ProfileSection>
 
-        </section>
-
-        {/* Change password */}
-        <section className="mb-6 rounded-xl border border-slate-200 bg-white p-6">
-
-          <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold text-slate-800">
-            <FaLock className="text-indigo-500" />
-            Change Password
-          </h2>
-
+        {/* Change Password */}
+        <ProfileSection
+          title="Change Password"
+          icon={<FaLock />}
+        >
           {showPasswordForm && (
             <form
               onSubmit={handlePasswordSubmit}
               className="mb-5 space-y-3"
             >
-
               <input
                 type="password"
                 name="currentPassword"
@@ -399,21 +383,17 @@ export default function Profile() {
               >
                 Save Password
               </button>
-
             </form>
           )}
 
           <button
             type="button"
-            onClick={() =>
-              setShowPasswordForm((prev) => !prev)
-            }
-            className="rounded-lg border border-indigo-500 px-4 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50"
+            onClick={() => setShowPasswordForm((prev) => !prev)}
+            className={secondaryButton}
           >
             {showPasswordForm ? "Cancel" : "Change Password"}
           </button>
-
-        </section>
+        </ProfileSection>
 
         {/* Logout */}
         <button

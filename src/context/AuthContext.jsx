@@ -26,6 +26,7 @@ export function AuthProvider({ children }) {
     const fetchUser = async () => {
       if (!token) {
         setUser(null);
+        localStorage.removeItem("user");
         setLoading(false);
         return;
       }
@@ -33,9 +34,16 @@ export function AuthProvider({ children }) {
       try {
         const response = await getCurrentUser();
 
-        // API returns { success: true, user: {...} }
-        setUser(response.data?.user || null);
+        const currentUser = response.data?.user;
 
+        setUser(currentUser || null);
+
+        if (currentUser) {
+          localStorage.setItem(
+            "user",
+            JSON.stringify(currentUser)
+          );
+        }
       } catch (error) {
         console.error(
           "Failed to fetch current user:",
@@ -43,9 +51,10 @@ export function AuthProvider({ children }) {
         );
 
         localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
         setToken(null);
         setUser(null);
-
       } finally {
         setLoading(false);
       }
@@ -78,7 +87,14 @@ export function AuthProvider({ children }) {
     setToken(receivedToken);
 
     // Use user returned from login if available
-    setUser(data?.user || null);
+    if (data?.user) {
+      setUser(data.user);
+
+      localStorage.setItem(
+        "user",
+        JSON.stringify(data.user)
+      );
+    }
 
     return response;
   };
@@ -86,6 +102,8 @@ export function AuthProvider({ children }) {
   // Logout
   const handleLogout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
     setToken(null);
     setUser(null);
     setLoading(false);

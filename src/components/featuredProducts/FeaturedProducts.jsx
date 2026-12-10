@@ -41,7 +41,7 @@ export default function FeaturedProducts() {
         {[1, 2, 3, 4].map((item) => (
           <div
             key={item}
-            className="h-[460px] animate-pulse rounded-xl bg-slate-100"
+            className="h-[460px] animate-pulse rounded-xl bg-slate-100 dark:bg-[#14192D]"
           />
         ))}
       </div>
@@ -50,7 +50,7 @@ export default function FeaturedProducts() {
 
   if (error) {
     return (
-      <p className="py-10 text-center text-red-500">
+      <p className="py-10 text-center text-red-500 dark:text-red-400">
         {error}
       </p>
     );
@@ -58,7 +58,7 @@ export default function FeaturedProducts() {
 
   if (!products.length) {
     return (
-      <p className="py-10 text-center text-slate-500">
+      <p className="py-10 text-center text-slate-500 dark:text-slate-400">
         No products available.
       </p>
     );
@@ -75,4 +75,3 @@ export default function FeaturedProducts() {
     </div>
   );
 }
-

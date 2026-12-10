@@ -1,21 +1,54 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 
 import { getProducts } from "../../api/products.api";
 import ProductCard from "../../components/products/ProductCard";
 
 const Shop = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const getCategoryFromUrl = (value) => {
+    const normalized = (value || "").trim().toLowerCase();
+
+    if (
+      normalized === "electronics" ||
+      normalized === "electronic"
+    ) {
+      return "electronics";
+    }
+
+    if (
+      normalized === "أجهزة إلكترونية" ||
+      normalized === "اجهزة الكترونية" ||
+      normalized === "arabic-electronics"
+    ) {
+      return "arabic-electronics";
+    }
+
+    return "all";
+  };
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   // Filters
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(() =>
+    getCategoryFromUrl(searchParams.get("category"))
+  );
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState("default");
+
+  // Update category when URL changes
+  useEffect(() => {
+    setCategory(
+      getCategoryFromUrl(searchParams.get("category"))
+    );
+  }, [searchParams]);
 
   // Fetch products
   useEffect(() => {
@@ -25,7 +58,6 @@ const Shop = () => {
         setError("");
 
         const response = await getProducts();
-
         const data = response?.data;
 
         const list = Array.isArray(data)
@@ -61,7 +93,10 @@ const Shop = () => {
         value.title ||
         value.categoryName ||
         ""
-      ).toString().trim().toLowerCase();
+      )
+        .toString()
+        .trim()
+        .toLowerCase();
     }
 
     return (value || "").toString().trim().toLowerCase();
@@ -148,6 +183,21 @@ const Shop = () => {
     return result;
   }, [products, search, category, minPrice, maxPrice, sortBy]);
 
+  // Change category and URL
+  const handleCategoryChange = (value) => {
+    setCategory(value);
+
+    if (value === "all") {
+      searchParams.delete("category");
+    } else if (value === "electronics") {
+      searchParams.set("category", "Electronics");
+    } else {
+      searchParams.set("category", "أجهزة إلكترونية");
+    }
+
+    setSearchParams(searchParams);
+  };
+
   // Clear filters
   const clearFilters = () => {
     setSearch("");
@@ -155,6 +205,7 @@ const Shop = () => {
     setMinPrice("");
     setMaxPrice("");
     setSortBy("default");
+    setSearchParams({});
   };
 
   return (
@@ -194,7 +245,7 @@ const Shop = () => {
                     name="category"
                     value="all"
                     checked={category === "all"}
-                    onChange={() => setCategory("all")}
+                    onChange={() => handleCategoryChange("all")}
                     className="h-3.5 w-3.5 accent-[#5238E8]"
                   />
                   All
@@ -206,7 +257,7 @@ const Shop = () => {
                     name="category"
                     value="electronics"
                     checked={category === "electronics"}
-                    onChange={() => setCategory("electronics")}
+                    onChange={() => handleCategoryChange("electronics")}
                     className="h-3.5 w-3.5 accent-[#5238E8]"
                   />
                   Electronics
@@ -218,7 +269,7 @@ const Shop = () => {
                     name="category"
                     value="arabic-electronics"
                     checked={category === "arabic-electronics"}
-                    onChange={() => setCategory("arabic-electronics")}
+                    onChange={() => handleCategoryChange("arabic-electronics")}
                     className="h-3.5 w-3.5 accent-[#5238E8]"
                   />
                   أجهزة إلكترونية
@@ -285,7 +336,6 @@ const Shop = () => {
 
           {/* RIGHT PRODUCTS SECTION */}
           <main>
-
             {loading ? (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 {Array.from({ length: 4 }).map((_, index) => (
@@ -327,7 +377,6 @@ const Shop = () => {
                 ))}
               </div>
             )}
-
           </main>
         </div>
       </div>

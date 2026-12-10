@@ -59,10 +59,13 @@ export default function OrderCard({ order }) {
 
   const itemsCount =
     order.itemsCount ??
-    (Array.isArray(items) ? items.reduce(
-      (total, item) => total + Number(item.quantity || 1),
-      0
-    ) : 0);
+    (Array.isArray(items)
+      ? items.reduce(
+          (total, item) =>
+            total + Number(item.quantity || 1),
+          0
+        )
+      : 0);
 
   return (
     <Link
@@ -76,8 +79,9 @@ export default function OrderCard({ order }) {
             #{String(orderNumber).toUpperCase()}
           </span>
 
+          {/* Status Badge */}
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`keep-dark-text rounded-full px-3 py-1 text-xs font-semibold ${
               statusStyles[status] ||
               "bg-slate-100 text-slate-600"
             }`}
@@ -91,7 +95,7 @@ export default function OrderCard({ order }) {
           {formattedDate}
         </p>
 
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-slate-400 dark:text-slate-400">
           {itemsCount} item(s)
         </p>
       </div>
