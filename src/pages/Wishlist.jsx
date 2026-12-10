@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import {
@@ -13,13 +12,15 @@ import {
   removeFromWishlist,
   clearWishlist,
 } from "../api/wishlist.api";
+
 import { addToCart } from "../api/cart.api";
 
 import EmptyWishlist from "../components/wishlist/EmptyWishlist";
 import WishlistList from "../components/wishlist/WishlistList";
 
 const Wishlist = () => {
-  const { onUpdateWishlistCount } = useOutletContext();
+  const outletContext = useOutletContext();
+  const onUpdateWishlistCount = outletContext?.onUpdateWishlistCount;
 
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,12 +31,10 @@ const Wishlist = () => {
 
   const notificationTimer = useRef(null);
 
-  // Keep the Navbar wishlist count synchronized with the current list.
   useEffect(() => {
     onUpdateWishlistCount?.(wishlist.length);
   }, [wishlist, onUpdateWishlistCount]);
 
-  // Display a notification and clear any previous timer.
   const showNotification = (message, type = "success") => {
     if (notificationTimer.current) {
       clearTimeout(notificationTimer.current);
@@ -49,7 +48,6 @@ const Wishlist = () => {
     }, 3000);
   };
 
-  // Clean up the notification timer when the page unmounts.
   useEffect(() => {
     return () => {
       if (notificationTimer.current) {
@@ -58,7 +56,6 @@ const Wishlist = () => {
     };
   }, []);
 
-  // Fetch wishlist data from the API.
   const fetchWishlist = useCallback(async () => {
     try {
       setLoading(true);
@@ -76,7 +73,7 @@ const Wishlist = () => {
           raw?.products ||
           [];
 
-      setWishlist(products);
+      setWishlist(Array.isArray(products) ? products : []);
     } catch (err) {
       console.error("Failed to fetch wishlist:", err);
 
@@ -93,7 +90,6 @@ const Wishlist = () => {
     fetchWishlist();
   }, [fetchWishlist]);
 
-  // Remove a product from the wishlist.
   const handleRemove = async (productId) => {
     try {
       setActionLoadingId(productId);
@@ -120,7 +116,6 @@ const Wishlist = () => {
     }
   };
 
-  // Move a product from the wishlist to the cart.
   const handleAddToCart = async (productId) => {
     try {
       setActionLoadingId(productId);
@@ -153,7 +148,6 @@ const Wishlist = () => {
     }
   };
 
-  // Clear all products from the wishlist.
   const handleClearWishlist = async () => {
     if (wishlist.length === 0) return;
 
@@ -163,12 +157,14 @@ const Wishlist = () => {
       await clearWishlist();
 
       setWishlist([]);
+
       showNotification("Wishlist cleared successfully.");
     } catch (err) {
       console.error("Failed to clear wishlist:", err);
 
       showNotification(
-        err.response?.data?.message || "Failed to clear wishlist.",
+        err.response?.data?.message ||
+          "Failed to clear wishlist.",
         "error"
       );
     } finally {
@@ -176,11 +172,10 @@ const Wishlist = () => {
     }
   };
 
-  // Format product prices in Egyptian Pounds.
   const formatEgp = (amount) => {
     const num = Number(amount);
 
-    if (Number.isNaN(num)) return "";
+    if (!Number.isFinite(num)) return "";
 
     const formatted = Number.isInteger(num)
       ? num.toLocaleString("en-US")
@@ -193,7 +188,8 @@ const Wishlist = () => {
   };
 
   return (
-    <section className="w-full py-6 text-slate-900 dark:text-slate-100">
+    <section className="mx-auto min-h-[calc(100vh-100px)] w-full max-w-[1250px] px-6 py-8 text-slate-900 dark:text-slate-100">
+
       {/* Notification */}
       {notification && (
         <div
@@ -208,8 +204,8 @@ const Wishlist = () => {
         </div>
       )}
 
-      {/* Page Title */}
-      <div className="mb-6 flex items-center justify-between gap-4">
+      {/* Header */}
+      <div className="mb-8 flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           My Wishlist
         </h1>
@@ -219,7 +215,7 @@ const Wishlist = () => {
             type="button"
             onClick={handleClearWishlist}
             disabled={clearing || actionLoadingId !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-rose-500 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#161B2E] dark:text-rose-400 dark:hover:bg-rose-950/40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-rose-500 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#161B2E] dark:text-rose-400 dark:hover:bg-rose-950/40"
           >
             {clearing ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -231,15 +227,15 @@ const Wishlist = () => {
         )}
       </div>
 
-      {/* Loading State */}
+      {/* Loading */}
       {loading && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid max-w-[930px] grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, idx) => (
             <div
               key={idx}
               className="animate-pulse overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#14192D]"
             >
-              <div className="h-52 w-full bg-slate-200 dark:bg-slate-800" />
+              <div className="aspect-square w-full bg-slate-200 dark:bg-slate-800" />
 
               <div className="space-y-3 p-4">
                 <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
@@ -255,9 +251,9 @@ const Wishlist = () => {
         </div>
       )}
 
-      {/* Error State */}
+      {/* Error */}
       {!loading && error && wishlist.length === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-[#14192D]">
+        <div className="flex max-w-[930px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-[#14192D]">
           <AlertCircle className="mb-3 h-10 w-10 text-rose-500" />
 
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -279,21 +275,23 @@ const Wishlist = () => {
         </div>
       )}
 
-      {/* Empty State */}
+      {/* Empty Wishlist */}
       {!loading && !error && wishlist.length === 0 && (
         <EmptyWishlist />
       )}
 
-      {/* Populated Wishlist */}
+      {/* Wishlist Products */}
       {!loading && wishlist.length > 0 && (
-        <WishlistList
-          wishlist={wishlist}
-          onAddToCart={handleAddToCart}
-          onRemove={handleRemove}
-          actionLoadingId={actionLoadingId}
-          clearing={clearing}
-          formatEgp={formatEgp}
-        />
+        <div className="max-w-[930px]">
+          <WishlistList
+            wishlist={wishlist}
+            onAddToCart={handleAddToCart}
+            onRemove={handleRemove}
+            actionLoadingId={actionLoadingId}
+            clearing={clearing}
+            formatEgp={formatEgp}
+          />
+        </div>
       )}
     </section>
   );

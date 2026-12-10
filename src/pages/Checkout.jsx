@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import { getCart } from "../api/cart.api";
-import { placeOrder } from "../api/order.api";
+import { placeOrder } from "../api/orders.api";
 
 import ShippingForm from "../components/checkout/ShippingForm";
 import PaymentMethod from "../components/checkout/PaymentMethod";
@@ -27,14 +29,22 @@ function Checkout() {
     customerNote: "",
   });
 
+  // Get cart data
   useEffect(() => {
     const fetchCart = async () => {
       try {
         setLoading(true);
+
         const response = await getCart();
+
+        // API response: { success, itemCount, subtotal, items, ... }
         setCart(response.data);
       } catch (err) {
-        setError("Unable to load your cart. Please try again.");
+        console.error("GET CART ERROR:", err);
+        setError(
+          err.response?.data?.message ||
+          "Unable to load your cart. Please try again."
+        );
       } finally {
         setLoading(false);
       }
@@ -43,18 +53,44 @@ function Checkout() {
     fetchCart();
   }, []);
 
+  // Update shipping form
+  const handleFormChange = (updatedData) => {
+    setFormData(updatedData);
+  };
+
+  // Place order
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (submitting) return;
+
     setError("");
 
+    // Check cart
     if (!cart?.items?.length) {
       setError("Your cart is empty.");
+      return;
+    }
+
+    // Check required shipping fields
+    const requiredFields = [
+      formData.fullName,
+      formData.phone,
+      formData.country,
+      formData.city,
+      formData.address,
+      formData.postalCode,
+    ];
+
+    if (requiredFields.some((field) => !field.trim())) {
+      setError("Please complete all shipping information.");
       return;
     }
 
     try {
       setSubmitting(true);
 
+      // Prepare request body according to Swagger
       const orderData = {
         shippingAddress: {
           fullName: formData.fullName.trim(),
@@ -68,41 +104,51 @@ function Checkout() {
         customerNote: formData.customerNote.trim(),
       };
 
+      console.log("ORDER DATA:", orderData);
+
+      // Send order to backend
       const response = await placeOrder(orderData);
+
+      console.log("ORDER RESPONSE:", response.data);
+
+      // API response: { success, message, order }
       const order = response.data?.order;
 
-      if (!order?._id) {
-        throw new Error("The order was created but its ID was not returned.");
+      if (!response.data?.success || !order?._id) {
+        throw new Error("Order could not be created successfully.");
       }
 
+      // Navigate to Order Success page
       navigate(`/order-success/${order._id}`, {
+        replace: true,
         state: { order },
       });
+
     } catch (err) {
-      if (err.response?.status === 400) {
-        setError(
-          "Unable to place your order. Please check your cart and shipping information."
-        );
-      } else {
-        setError(
-          err.response?.data?.message ||
-            err.message ||
-            "Something went wrong. Please try again."
-        );
-      }
+      console.error("PLACE ORDER ERROR:", err);
+
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        "Something went wrong while placing your order."
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
+  // Loading
   if (loading) {
     return (
       <main className="checkout-page">
-        <div className="checkout-message">Loading your cart...</div>
+        <div className="checkout-message">
+          Loading your cart...
+        </div>
       </main>
     );
   }
 
+  // Cart error
   if (error && !cart) {
     return (
       <main className="checkout-page">
@@ -113,6 +159,7 @@ function Checkout() {
     );
   }
 
+  // Empty cart
   if (!cart?.items?.length) {
     return (
       <main className="checkout-page">
@@ -127,17 +174,28 @@ function Checkout() {
   return (
     <main className="checkout-page">
       <div className="checkout-container">
+
         <header className="checkout-header">
-          <span className="checkout-eyebrow">YOUR PURCHASE</span>
+          <span className="checkout-eyebrow">
+            YOUR PURCHASE
+          </span>
+
           <h1>Checkout</h1>
-          <p>Complete your shipping information to place your order.</p>
+
+          <p>
+            Complete your shipping information to place your order.
+          </p>
         </header>
 
-        <form onSubmit={handleSubmit} className="checkout-layout">
+        <form
+          onSubmit={handleSubmit}
+          className="checkout-layout"
+        >
           <div className="checkout-main-column">
+
             <ShippingForm
               formData={formData}
-              onChange={setFormData}
+              onChange={handleFormChange}
             />
 
             <PaymentMethod
@@ -146,13 +204,18 @@ function Checkout() {
             />
 
             {error && (
-              <div className="checkout-alert checkout-error" role="alert">
+              <div
+                className="checkout-alert checkout-error"
+                role="alert"
+              >
                 {error}
               </div>
             )}
+
           </div>
 
           <aside className="checkout-side-column">
+
             <OrderSummary
               items={cart.items}
               subtotal={cart.subtotal}
@@ -165,12 +228,15 @@ function Checkout() {
               className="checkout-submit"
               disabled={submitting}
             >
-              {submitting ? "Placing Order..." : "Place Order"}
+              {submitting
+                ? "Placing Order..."
+                : "Place Order"}
             </button>
 
             <p className="checkout-secure-note">
               Your order total will be confirmed by the server.
             </p>
+
           </aside>
         </form>
       </div>
