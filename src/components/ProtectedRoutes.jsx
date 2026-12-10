@@ -1,22 +1,30 @@
 
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useOutletContext } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-function ProtectedRoutes() {
-  const { isAuthenticated } = useAuth();
-  const location = useLocation();
+const ProtectedRoutes = () => {
+  const { isAuthenticated, loading } = useAuth();
 
-  if (!isAuthenticated) {
+  // Receive context from AppLayout
+  const outletContext = useOutletContext();
+
+  // Wait until authentication check is completed
+  if (loading) {
     return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location }}
-      />
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <p className="text-slate-500">Loading...</p>
+      </div>
     );
   }
 
-  return <Outlet />;
-}
+  // Redirect unauthenticated users to login
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Allow authenticated users to access protected pages
+  // and preserve the parent Outlet context
+  return <Outlet context={outletContext} />;
+};
 
 export default ProtectedRoutes;

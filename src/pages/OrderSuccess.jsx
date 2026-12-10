@@ -1,9 +1,8 @@
+
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { getOrderById } from "../api/order.api";
-
-import OrderItem from "../components/checkout/OrderItem";
-import OrderStatus from "../components/checkout/OrderStatus";
+import { CheckCircle2, Package, ShoppingBag } from "lucide-react";
+import { getOrderById } from "../api/orders.api";
 
 function OrderSuccess() {
   const { orderId } = useParams();
@@ -14,134 +13,115 @@ function OrderSuccess() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    // لو بيانات الطلب موجودة بالفعل من Checkout
+    if (location.state?.order) {
+      setOrder(location.state.order);
+      setLoading(false);
+      return;
+    }
+
+    // لو الصفحة اتفتحت مباشرة، نجيب بيانات الطلب
     const fetchOrder = async () => {
       try {
         setLoading(true);
+        setError("");
 
         const response = await getOrderById(orderId);
-        setOrder(response.data?.order);
-      } catch (err) {
-        if (!location.state?.order) {
-          setError("Unable to load your order details.");
+        const fetchedOrder =
+          response.data?.order ||
+          response.data?.data?.order;
+
+        if (!fetchedOrder) {
+          throw new Error("Order not found.");
         }
+
+        setOrder(fetchedOrder);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+          "Unable to load your order."
+        );
       } finally {
         setLoading(false);
       }
     };
 
     fetchOrder();
-  }, [orderId, location.state]);
+  }, [orderId, location.state?.order]);
 
   if (loading) {
     return (
-      <main className="checkout-page">
-        <div className="checkout-message">Loading order details...</div>
+      <main className="flex min-h-[440px] items-center justify-center bg-slate-50 dark:bg-[#14192D]">
+        <p className="text-slate-500">Loading order...</p>
       </main>
     );
   }
 
   if (error || !order) {
     return (
-      <main className="checkout-page">
-        <div className="checkout-message checkout-error">
-          {error || "Order not found."}
+      <main className="flex min-h-[440px] items-center justify-center bg-slate-50 px-4 dark:bg-[#14192D]">
+        <div className="text-center">
+          <p className="mb-5 text-rose-500">
+            {error || "Order not found."}
+          </p>
+
+          <Link
+            to="/orders"
+            className="font-medium text-indigo-600 hover:underline"
+          >
+            Back to My Orders
+          </Link>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="checkout-page">
-      <div className="checkout-container checkout-result-container">
-        <section className="checkout-success-banner">
-          <div className="checkout-success-icon">✓</div>
-          <span className="checkout-eyebrow">ORDER COMPLETED</span>
-          <h1>Thank You for Your Order!</h1>
-          <p>Your order has been successfully placed.</p>
+    <main className="flex min-h-[440px] items-center justify-center bg-slate-50 px-4 py-16 dark:bg-[#14192D]">
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
 
-          <div className="checkout-order-number">
-            Order ID: <strong>{order._id}</strong>
-          </div>
+        {/* Success Icon */}
+        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
+          <CheckCircle2 className="h-11 w-11 text-green-600" />
+        </div>
 
-          <OrderStatus status={order.status} />
-        </section>
+        {/* Success Message */}
+        <h1 className="mb-3 text-2xl font-bold text-slate-800 dark:text-white md:text-3xl">
+          Order Placed Successfully!
+        </h1>
 
-        <section className="checkout-card">
-          <h2 className="checkout-section-title">Ordered Products</h2>
+        <p className="mb-3 text-base text-slate-500 dark:text-slate-400">
+          Thank you for your purchase. Your order has been confirmed.
+        </p>
 
-          <div className="checkout-items-list">
-            {order.items?.map((item, index) => (
-              <OrderItem
-                key={item._id || item.product || index}
-                item={item}
-              />
-            ))}
-          </div>
-        </section>
+        {/* Order ID */}
+        <p className="mb-9 text-sm text-slate-400">
+          Order ID:{" "}
+          <span className="font-medium text-indigo-600 dark:text-indigo-400">
+            #{order._id || orderId}
+          </span>
+        </p>
 
-        <section className="checkout-card">
-          <h2 className="checkout-section-title">Order Details</h2>
+        {/* Action Buttons */}
+        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
 
-          <div className="checkout-price-details">
-            <div>
-              <span>Subtotal</span>
-              <strong>{Number(order.subtotal || 0).toFixed(2)}</strong>
-            </div>
+          <Link
+            to={`/orders/${order._id || orderId}`}
+            className="inline-flex min-w-[193px] items-center justify-center gap-2 rounded-lg border border-indigo-500 px-6 py-3 font-medium text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+          >
+            <Package className="h-4 w-4" />
+            Track My Order
+          </Link>
 
-            <div>
-              <span>Discount</span>
-              <strong className="checkout-discount">
-                -{Number(order.discount || 0).toFixed(2)}
-              </strong>
-            </div>
+          <Link
+            to="/shop"
+            className="inline-flex min-w-[219px] items-center justify-center gap-2 rounded-lg bg-[#5141E8] px-6 py-3 font-medium text-white transition hover:bg-[#4333D5]"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            Continue Shopping
+          </Link>
 
-            <div>
-              <span>Shipping Fee</span>
-              <strong>{Number(order.shippingFee || 0).toFixed(2)}</strong>
-            </div>
-
-            <div>
-              <span>Tax</span>
-              <strong>{Number(order.tax || 0).toFixed(2)}</strong>
-            </div>
-
-            <div className="checkout-total">
-              <span>Total</span>
-              <strong>{Number(order.totalPrice || 0).toFixed(2)}</strong>
-            </div>
-          </div>
-        </section>
-
-        <section className="checkout-card">
-          <h2 className="checkout-section-title">Shipping Address</h2>
-
-          <div className="checkout-address">
-            <strong>{order.shippingAddress?.fullName}</strong>
-            <p>{order.shippingAddress?.phone}</p>
-            <p>{order.shippingAddress?.address}</p>
-            <p>
-              {order.shippingAddress?.city},{" "}
-              {order.shippingAddress?.country}
-            </p>
-            <p>{order.shippingAddress?.postalCode}</p>
-          </div>
-
-          <div className="checkout-payment-info">
-            <span>Payment Method</span>
-            <strong>
-              {order.paymentMethod === "cash"
-                ? "Cash on Delivery"
-                : order.paymentMethod}
-            </strong>
-          </div>
-        </section>
-
-        <Link
-          to={`/orders/${order._id}`}
-          className="checkout-submit checkout-link-button"
-        >
-          Track Your Order
-        </Link>
+        </div>
       </div>
     </main>
   );
