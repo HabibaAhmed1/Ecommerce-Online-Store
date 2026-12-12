@@ -16,8 +16,9 @@ export default function HeroSection() {
       }}
     >
       <div className="relative z-10 max-w-[550px]">
+
         <p className="mb-5 flex items-center gap-2 text-sm font-semibold !text-white">
-          <WiStars className="text-2xl" />
+          <WiStars className="text-2xl !text-white" />
           Premium Shopping Experience
         </p>
 
@@ -33,6 +34,8 @@ export default function HeroSection() {
         </p>
 
         <div className="flex flex-wrap gap-4">
+
+          {/* Shop Now */}
           <Link
             to="/shop"
             className="rounded-lg bg-white px-6 py-3.5 font-semibold !text-[#4936d5] transition hover:bg-purple-50"
@@ -40,12 +43,14 @@ export default function HeroSection() {
             Shop Now
           </Link>
 
-          <Link
-            to="/categories"
+          {/* View Categories */}
+          <a
+            href="#categories"
             className="rounded-lg border border-white/30 px-6 py-3.5 font-semibold !text-white transition hover:bg-white/10"
           >
             View Categories
-          </Link>
+          </a>
+
         </div>
       </div>
     </section>

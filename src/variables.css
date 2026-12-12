@@ -1,7 +1,6 @@
+
 :root {
-  /* ----------------------------------------------------------------------------
-   * 1. TYPOGRAPHY (الخطوط والأحجام)
-   * ---------------------------------------------------------------------------- */
+  /* 1. TYPOGRAPHY */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
@@ -30,9 +29,7 @@
   --tracking-badge: 0.25em;
   --tracking-wide: 0.025em;
 
-  /* ----------------------------------------------------------------------------
-   * 2. BRAND & PALETTE TOKENS (ألوان الهوية والتدرجات الثابتة)
-   * ---------------------------------------------------------------------------- */
+  /* 2. BRAND & PALETTE */
   --color-cyan-400: #22d3ee;
   --color-cyan-500: #06b6d4;
   --color-cyan-600: #0891b2;
@@ -62,9 +59,7 @@
   --gradient-revenue: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
   --gradient-products: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
 
-  /* ----------------------------------------------------------------------------
-   * 3. SEMANTIC & STATUS COLORS (ألوان الحالات والمؤشرات)
-   * ---------------------------------------------------------------------------- */
+  /* 3. SEMANTIC & STATUS COLORS */
   --status-delivered-bg: rgba(16, 185, 129, 0.1);
   --status-delivered-text: #6ee7b7;
   --status-delivered-border: rgba(52, 211, 153, 0.2);
@@ -84,12 +79,11 @@
   --status-cancelled-bg: rgba(244, 63, 94, 0.1);
   --status-cancelled-text: #fda4af;
   --status-cancelled-border: rgba(251, 113, 133, 0.2);
+
   --color-danger: #ef4444;
   --color-danger-hover: #dc2626;
 
-  /* ----------------------------------------------------------------------------
-   * 4. SPACING SCALE (سلم المسافات والأبعاد)
-   * ---------------------------------------------------------------------------- */
+  /* 4. SPACING */
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
   --spacing-3: 0.75rem;
@@ -118,18 +112,14 @@
   --padding-nav-x: 1rem;
   --padding-nav-y: 0.75rem;
 
-  /* ----------------------------------------------------------------------------
-   * 5. BORDER RADII (انحناءات الحواف)
-   * ---------------------------------------------------------------------------- */
+  /* 5. BORDER RADII */
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
   --radius-3xl: 1.5rem;
   --radius-card-large: 2rem;
   --radius-full: 9999px;
 
-  /* ----------------------------------------------------------------------------
-   * 6. SHADOWS & GLOWS (الظلال والتوهج)
-   * ---------------------------------------------------------------------------- */
+  /* 6. SHADOWS */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
@@ -141,9 +131,7 @@
 
   --backdrop-blur: blur(24px);
 
-  /* ----------------------------------------------------------------------------
-   * 7. LIGHT THEME DYNAMIC SURFACES (الوضع الفاتح الافتراضي)
-   * ---------------------------------------------------------------------------- */
+  /* 7. LIGHT THEME */
   --bg-app: var(--color-slate-100);
   --bg-surface: #ffffff;
   --bg-surface-glass: rgba(255, 255, 255, 0.9);
@@ -154,18 +142,17 @@
   --border-app: var(--color-slate-200);
   --border-app-subtle: rgba(226, 232, 240, 0.7);
 
-  --text-primary: var(--color-slate-900);
-  --text-secondary: var(--color-slate-500);
-  --text-muted: var(--color-slate-400);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --heading-color: #1e293b;
 
   --nav-active-bg: #1f2937;
   --nav-active-text: #d1d5db;
   --nav-hover-bg: var(--color-slate-100);
 }
 
-/* ------------------------------------------------------------------------------
- * 8. DARK THEME DYNAMIC SURFACES (الوضع الداكن عند إضافة class="dark")
- * ------------------------------------------------------------------------------ */
+/* 8. DARK THEME */
 .dark {
   --bg-app: var(--color-slate-950);
   --bg-surface: var(--color-slate-900);
@@ -178,10 +165,46 @@
   --border-app-subtle: rgba(30, 41, 59, 0.7);
 
   --text-primary: #ffffff;
-  --text-secondary: var(--color-slate-400);
-  --text-muted: var(--color-slate-500);
+  --text-secondary: #e2e8f0;
+  --text-muted: #cbd5e1;
+  --heading-color: #ffffff;
 
   --nav-active-bg: #1f2937;
   --nav-active-text: #d1d5db;
   --nav-hover-bg: rgba(30, 41, 59, 0.8);
+}
+
+/* 9. GLOBAL TEXT COLORS */
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-app);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--heading-color);
+}
+
+p,
+label,
+li,
+td,
+th {
+  color: var(--text-secondary);
+}
+
+input,
+textarea,
+select {
+  color: var(--text-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
 }

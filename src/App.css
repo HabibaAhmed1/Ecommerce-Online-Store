@@ -182,3 +182,51 @@
     border-right-color: var(--border);
   }
 }
+
+/* Main headings */
+h1,
+h2,
+h3,
+h4 {
+  color: var(--heading-color);
+}
+
+/* Normal text */
+p,
+span,
+label {
+  color: var(--text-secondary);
+}
+
+/* Secondary text */
+.text-muted {
+  color: var(--text-muted);
+}
+
+/* ============================= */
+/* GLOBAL DARK MODE TEXT COLORS */
+/* ============================= */
+
+.dark body,
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6,
+.dark p,
+.dark label,
+.dark span,
+.dark li {
+  color: #ffffff;
+}
+
+/* Keep text black inside selected elements */
+.dark .keep-dark-text,
+.dark .keep-dark-text * {
+  color: #000000 !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}

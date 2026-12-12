@@ -41,7 +41,7 @@ export default function FeaturedProducts() {
 
   if (error) {
     return (
-      <p className="py-10 text-center text-red-500">
+      <p className="py-10 text-center text-red-500 dark:text-red-400">
         {error}
       </p>
     );
@@ -49,7 +49,7 @@ export default function FeaturedProducts() {
 
   if (!products.length) {
     return (
-      <p className="py-10 text-center text-slate-500">
+      <p className="py-10 text-center text-slate-500 dark:text-slate-400">
         No products available.
       </p>
     );
@@ -66,4 +66,3 @@ export default function FeaturedProducts() {
     </div>
   );
 }
-

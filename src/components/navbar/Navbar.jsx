@@ -1,8 +1,8 @@
 
-import React from "react";
+import React, { useState } from "react";
 import logo from "../../assets/KodaLogo.png";
 
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import {
   MdOutlineDarkMode,
@@ -16,22 +16,66 @@ import {
 } from "react-icons/fa";
 
 import { IoSearchSharp } from "react-icons/io5";
+import { FiX } from "react-icons/fi";
 
 import { useAuth } from "../../context/AuthContext";
-
 import "./navbar.css";
+
+const pages = [
+  { name: "Home", path: "/" },
+  { name: "Shop", path: "/shop" },
+  { name: "My Orders", path: "/orders" },
+  { name: "Wishlist", path: "/wishlist" },
+  { name: "Cart", path: "/cart" },
+  { name: "Profile", path: "/profile" },
+  { name: "Login", path: "/login" },
+];
 
 export default function Navbar({
   wishlistCount = 0,
   cartCount = 0,
 }) {
   const { user, isAuthenticated, loading } = useAuth();
+  const navigate = useNavigate();
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
 
   const role = String(user?.role || "").toLowerCase();
   const isAdmin = role === "admin";
 
-  // Get username from API
   const userName = user?.username || "My Account";
+
+  const filteredPages = pages.filter((page) =>
+    page.name.toLowerCase().includes(searchValue.trim().toLowerCase())
+  );
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+
+    const value = searchValue.trim();
+
+    if (!value) return;
+
+    const matchedPage = pages.find(
+      (page) => page.name.toLowerCase() === value.toLowerCase()
+    );
+
+    if (matchedPage) {
+      navigate(matchedPage.path);
+    } else {
+      navigate(`/shop?search=${encodeURIComponent(value)}`);
+    }
+
+    setSearchOpen(false);
+    setSearchValue("");
+  };
+
+  const openPage = (path) => {
+    navigate(path);
+    setSearchOpen(false);
+    setSearchValue("");
+  };
 
   return (
     <nav className="nav">
@@ -66,9 +110,13 @@ export default function Navbar({
           <div className="icons">
 
             {/* Search */}
-            <Link to="/shop" aria-label="Search">
-              <IoSearchSharp />
-            </Link>
+            <button
+              type="button"
+              aria-label="Open search"
+              onClick={() => setSearchOpen((prev) => !prev)}
+            >
+              {searchOpen ? <FiX /> : <IoSearchSharp />}
+            </button>
 
             {/* Dark Mode */}
             <button type="button" aria-label="Dark mode">
@@ -104,14 +152,11 @@ export default function Navbar({
                 </span>
               )}
             </Link>
-
           </div>
 
           {/* Account */}
           {loading ? (
-            <span className="btn-login">
-              Loading...
-            </span>
+            <span className="btn-login">Loading...</span>
           ) : isAuthenticated && user ? (
             isAdmin ? (
               <Link to="/admin" className="btn-admin">
@@ -129,9 +174,60 @@ export default function Navbar({
               Login
             </Link>
           )}
-
         </div>
       </div>
+
+      {/* Search Box */}
+      {searchOpen && (
+        <div className="navbar-search-box">
+          <form onSubmit={handleSearch}>
+            <IoSearchSharp />
+
+            <input
+              type="text"
+              autoFocus
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              placeholder="Search pages or products..."
+            />
+
+            <button type="submit">
+              Search
+            </button>
+          </form>
+
+          {searchValue.trim() && (
+            <div className="navbar-search-results">
+              {filteredPages.length > 0 && (
+                <>
+                  <p className="search-heading">Pages</p>
+
+                  {filteredPages.map((page) => (
+                    <button
+                      type="button"
+                      key={page.path}
+                      onClick={() => openPage(page.path)}
+                    >
+                      {page.name}
+                    </button>
+                  ))}
+                </>
+              )}
+
+              <p className="search-heading">Products</p>
+
+              <button
+                type="button"
+                onClick={() => handleSearch({
+                  preventDefault: () => {},
+                })}
+              >
+                Search products for "{searchValue}"
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

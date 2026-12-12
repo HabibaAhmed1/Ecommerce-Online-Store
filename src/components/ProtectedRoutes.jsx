@@ -1,7 +1,7 @@
 
 import { Navigate, Outlet, useOutletContext } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-
+import LoadingPage from "../pages/LoadingPage";
 const ProtectedRoutes = () => {
   const { isAuthenticated, loading } = useAuth();
 
@@ -11,9 +11,7 @@ const ProtectedRoutes = () => {
   // Wait until authentication check is completed
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <p className="text-slate-500">Loading...</p>
-      </div>
+      <LoadingPage variant="inline" size="md" className="min-h-[320px]" />
     );
   }
 

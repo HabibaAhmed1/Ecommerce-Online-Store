@@ -1,11 +1,13 @@
 
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
 import {
   Heart,
   ShoppingCart,
   Loader2,
   Star,
+  CheckCircle,
+  AlertCircle,
 } from "lucide-react";
 
 import { addToWishlist } from "../../api/wishlist.api";
@@ -15,17 +17,33 @@ const ProductCard = ({ product, onWishlistChange }) => {
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [cartLoading, setCartLoading] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [notification, setNotification] = useState(null);
+
+  const {
+    onUpdateCartCount,
+    onUpdateWishlistCount,
+  } = useOutletContext() || {};
+
+  useEffect(() => {
+    if (!notification) return;
+
+    const timer = window.setTimeout(() => {
+      setNotification(null);
+    }, 3000);
+
+    return () => window.clearTimeout(timer);
+  }, [notification]);
+
+  const showNotification = (message, type = "success") => {
+    setNotification({ message, type });
+  };
 
   const productId = product?._id;
 
-  // Product Information
   const name = product?.name || "Product";
-
   const image = product?.images?.[0]?.url;
-
   const category = product?.category || "electronics";
 
-  // Price and Discount
   const originalPrice = Number(product?.price || 0);
 
   const discountedPrice = Number(
@@ -46,17 +64,14 @@ const ProductCard = ({ product, onWishlistChange }) => {
       )
     : 0;
 
-  // Stock
   const isOutOfStock = Number(product?.stock || 0) <= 0;
 
-  // Rating
   const rating = Number(product?.averageRating || 0);
 
   const reviewsCount = Number(
     product?.numReviews ?? product?.reviews?.length ?? 0
   );
 
-  // Format Price
   const formatPrice = (value) => {
     return `EGP ${Number(value).toLocaleString("en-US", {
       minimumFractionDigits: 2,
@@ -74,14 +89,18 @@ const ProductCard = ({ product, onWishlistChange }) => {
       await addToWishlist(productId);
 
       setIsFavorite(true);
+
+      await onUpdateWishlistCount?.();
       onWishlistChange?.();
 
+      showNotification("Product added to wishlist successfully.");
     } catch (error) {
       console.error("Wishlist error:", error);
 
-      alert(
+      showNotification(
         error.response?.data?.message ||
-        "Could not add product to wishlist."
+          "Could not add product to wishlist.",
+        "error"
       );
     } finally {
       setWishlistLoading(false);
@@ -100,14 +119,16 @@ const ProductCard = ({ product, onWishlistChange }) => {
         quantity: 1,
       });
 
-      alert("Product added to cart successfully.");
+      await onUpdateCartCount?.();
 
+      showNotification("Product added to cart successfully.");
     } catch (error) {
       console.error("Cart error:", error);
 
-      alert(
+      showNotification(
         error.response?.data?.message ||
-        "Could not add product to cart."
+          "Could not add product to cart.",
+        "error"
       );
     } finally {
       setCartLoading(false);
@@ -115,11 +136,30 @@ const ProductCard = ({ product, onWishlistChange }) => {
   };
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-[#14192D]">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-[#14192D]">
+
+      {/* Notification */}
+      {notification && (
+        <div
+          role="status"
+          className={`fixed right-5 top-24 z-[100] flex max-w-[calc(100vw-2.5rem)] items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg ${
+            notification.type === "success"
+              ? "bg-emerald-600"
+              : "bg-rose-600"
+          }`}
+        >
+          {notification.type === "success" ? (
+            <CheckCircle className="h-5 w-5 shrink-0" />
+          ) : (
+            <AlertCircle className="h-5 w-5 shrink-0" />
+          )}
+
+          {notification.message}
+        </div>
+      )}
 
       {/* Product Image */}
       <div className="relative h-[275px] overflow-hidden bg-slate-50 dark:bg-slate-800">
-
         {image ? (
           <img
             src={image}
@@ -135,13 +175,13 @@ const ProductCard = ({ product, onWishlistChange }) => {
         )}
 
         {/* Category */}
-        <span className="absolute left-3 top-3 max-w-[55%] truncate rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+        <span className="absolute left-3 top-3 max-w-[55%] truncate rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-[#29204F] dark:text-indigo-200">
           {category}
         </span>
 
         {/* Discount */}
         {hasDiscount && (
-          <span className="absolute right-14 top-3 rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-rose-600 dark:bg-rose-950 dark:text-rose-300">
+          <span className="absolute right-14 top-3 rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-rose-600 dark:bg-[#4A1729] dark:text-rose-200">
             -{discountPercentage}%
           </span>
         )}
@@ -172,7 +212,7 @@ const ProductCard = ({ product, onWishlistChange }) => {
           <>
             <div className="absolute inset-0 bg-black/40" />
 
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-rose-600">
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-red-600 dark:bg-[#7F1D1D] dark:text-rose-100">
               Out of Stock
             </span>
           </>
@@ -181,8 +221,6 @@ const ProductCard = ({ product, onWishlistChange }) => {
 
       {/* Product Details */}
       <div className="flex flex-1 flex-col p-4">
-
-        {/* Name */}
         <Link
           to={`/products/${productId}`}
           className="line-clamp-1 text-sm font-semibold text-slate-900 transition hover:text-[#5238E8] dark:text-white"
@@ -246,7 +284,6 @@ const ProductCard = ({ product, onWishlistChange }) => {
               ? "Out of Stock"
               : "Add to Cart"}
         </button>
-
       </div>
     </div>
   );

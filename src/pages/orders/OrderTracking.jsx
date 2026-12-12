@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
+import LoadingPage from "../LoadingPage";
 import {
   getOrderById,
   cancelOrder,
@@ -94,11 +94,7 @@ const OrderTracking = () => {
 
   // Loading
   if (loading) {
-    return (
-      <main className="min-h-screen bg-[#f7f9fc] flex items-center justify-center">
-        <p className="text-gray-500">Loading order...</p>
-      </main>
-    );
+    return <LoadingPage variant="inline" size="md" className="min-h-[320px]" />
   }
 
   // Error

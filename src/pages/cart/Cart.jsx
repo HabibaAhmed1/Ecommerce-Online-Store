@@ -1,10 +1,9 @@
+
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import {
   ShoppingCart,
   Tag,
-  Trash2,
-  Loader2,
   AlertCircle,
   RefreshCw,
   CheckCircle,
@@ -21,6 +20,8 @@ import {
 import CartItem from "../../components/cart/CartItem";
 
 const Cart = () => {
+  const { onUpdateCartCount } = useOutletContext() || {};
+
   const [cart, setCart] = useState({
     items: [],
     subtotal: 0,
@@ -49,8 +50,8 @@ const Cart = () => {
       discountAmount: Number(result?.discountAmount || 0),
       total: Number(
         result?.total ??
-        (Number(result?.subtotal || 0) -
-          Number(result?.discountAmount || 0))
+          (Number(result?.subtotal || 0) -
+            Number(result?.discountAmount || 0))
       ),
       coupon: result?.coupon || null,
     };
@@ -89,6 +90,15 @@ const Cart = () => {
     }, 3000);
   };
 
+  // Refresh Navbar cart count
+  const refreshNavbarCart = async () => {
+    try {
+      await onUpdateCartCount?.();
+    } catch (err) {
+      console.error("Navbar cart count update error:", err);
+    }
+  };
+
   // Get actual product ID from cart item
   const getProductId = (item) => {
     if (typeof item.product === "string") {
@@ -103,7 +113,7 @@ const Cart = () => {
     );
   };
 
-  // Update quantity (+ / -)
+  // Update quantity
   const handleQuantityChange = async (item, newQuantity) => {
     const productId = getProductId(item);
 
@@ -117,13 +127,14 @@ const Cart = () => {
     try {
       setActionLoadingId(productId);
 
-      // IMPORTANT: Backend expects productId and quantity
       const response = await updateCartItem({
-        productId: productId,
+        productId,
         quantity: newQuantity,
       });
 
       setCart(normalizeCart(response));
+
+      await refreshNavbarCart();
 
       showNotification("Cart updated successfully.");
     } catch (err) {
@@ -154,6 +165,8 @@ const Cart = () => {
       const response = await removeCartItem(productId);
 
       setCart(normalizeCart(response));
+
+      await refreshNavbarCart();
 
       showNotification("Product removed from cart.");
     } catch (err) {
@@ -237,7 +250,6 @@ const Cart = () => {
   const subtotal = cart.subtotal;
   const discount = cart.discountAmount;
 
-  // API total represents subtotal after discount
   const discountedSubtotal = Math.max(
     0,
     Number(cart.total ?? subtotal - discount)
@@ -296,6 +308,23 @@ const Cart = () => {
   if (cart.items.length === 0) {
     return (
       <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f9fc] px-4 dark:bg-[#0f172a]">
+        {notification && (
+          <div
+            className={`fixed right-5 top-24 z-50 flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-medium text-white shadow-lg ${
+              notification.type === "success"
+                ? "bg-emerald-600"
+                : "bg-rose-600"
+            }`}
+          >
+            {notification.type === "success" ? (
+              <CheckCircle className="h-4 w-4" />
+            ) : (
+              <AlertCircle className="h-4 w-4" />
+            )}
+            {notification.message}
+          </div>
+        )}
+
         <div className="text-center">
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#eeecff] dark:bg-slate-800">
             <ShoppingCart className="h-9 w-9 text-[#5145ed]" />

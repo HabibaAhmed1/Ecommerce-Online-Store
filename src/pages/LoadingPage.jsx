@@ -11,7 +11,7 @@ export default function LoadingPage({
 
     const spinner = (
         <div
-        className={`animate-spin rounded-full border-slate-700 border-t-blue-500 ${sizes[size] || sizes.md}`}
+        className={`animate-spin rounded-full border-gray-400 border-t-[#aa3bff] ${sizes[size] || sizes.md}`}
         />
     );
 
