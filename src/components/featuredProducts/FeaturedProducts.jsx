@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { getProducts } from "../../api/products.api";
 import FeaturedProduct from "./FeaturedProduct";
-
+import LoadingPage from "../../pages/LoadingPage";
 export default function FeaturedProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,16 +36,7 @@ export default function FeaturedProducts() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {[1, 2, 3, 4].map((item) => (
-          <div
-            key={item}
-            className="h-[460px] animate-pulse rounded-xl bg-slate-100"
-          />
-        ))}
-      </div>
-    );
+    return <LoadingPage variant="inline" size="md" className="min-h-[320px]" />;
   }
 
   if (error) {
