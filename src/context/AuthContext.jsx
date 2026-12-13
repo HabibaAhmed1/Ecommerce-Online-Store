@@ -21,8 +21,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Fetch current user when the app starts
+  // Fetch current user when the app starts or token changes
   useEffect(() => {
+    let isMounted = true;
+
     const fetchUser = async () => {
       if (!token) {
         setUser(null);
@@ -31,18 +33,28 @@ export function AuthProvider({ children }) {
         return;
       }
 
+      setLoading(true);
+
       try {
         const response = await getCurrentUser();
 
-        const currentUser = response.data?.user;
+        const currentUser =
+          response.data?.user ??
+          response.data?.data?.user ??
+          response.data?.data ??
+          null;
 
-        setUser(currentUser || null);
+        if (!isMounted) return;
+
+        setUser(currentUser);
 
         if (currentUser) {
           localStorage.setItem(
             "user",
             JSON.stringify(currentUser)
           );
+        } else {
+          localStorage.removeItem("user");
         }
       } catch (error) {
         console.error(
@@ -50,17 +62,25 @@ export function AuthProvider({ children }) {
           error.response?.data || error.message
         );
 
+        if (!isMounted) return;
+
         localStorage.removeItem("token");
         localStorage.removeItem("user");
 
         setToken(null);
         setUser(null);
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchUser();
+
+    return () => {
+      isMounted = false;
+    };
   }, [token]);
 
   // Login
@@ -83,18 +103,19 @@ export function AuthProvider({ children }) {
 
     localStorage.setItem("token", receivedToken);
 
-    setLoading(true);
-    setToken(receivedToken);
+    const loginUser = data?.user || null;
 
-    // Use user returned from login if available
-    if (data?.user) {
-      setUser(data.user);
+    if (loginUser) {
+      setUser(loginUser);
 
       localStorage.setItem(
         "user",
-        JSON.stringify(data.user)
+        JSON.stringify(loginUser)
       );
     }
+
+    setLoading(true);
+    setToken(receivedToken);
 
     return response;
   };

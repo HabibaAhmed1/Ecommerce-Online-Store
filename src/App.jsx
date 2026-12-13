@@ -15,6 +15,8 @@ import { getCart } from "./api/cart.api";
 // Pages
 import Home from "./pages/home/Home";
 import Login from "./pages/auth/login/Login";
+import Register from "./pages/auth/register/Register";
+import VerifyOTP from "./pages/auth/verify-otp/VerifyOTP";
 import Profile from "./pages/profile/Profile";
 import ProductDetails from "./pages/productDetails/ProductDetails";
 import Checkout from "./pages/Checkout";
@@ -141,9 +143,9 @@ function App() {
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/profile" element={<Profile />} />
         <Route path="/shop" element={<Shop />} />
-
+        <Route path="/register" element={<Register />} />
+        <Route path="/verify-otp" element={<VerifyOTP />} />
         <Route
           path="/products/:id"
           element={<ProductDetails />}
@@ -151,6 +153,8 @@ function App() {
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoutes />}>
+
+          <Route path="/profile" element={<Profile />} />
 
           <Route path="/cart" element={<Cart />} />
 

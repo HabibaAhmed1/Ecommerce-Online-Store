@@ -1,5 +1,10 @@
 
-import { Navigate, Outlet, useOutletContext } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  useOutletContext,
+} from "react-router-dom";
+
 import { useAuth } from "../context/AuthContext";
 import LoadingPage from "../pages/LoadingPage";
 const ProtectedRoutes = () => {
@@ -15,13 +20,12 @@ const ProtectedRoutes = () => {
     );
   }
 
-  // Redirect unauthenticated users to login
+  // Redirect guests to Login
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  // Allow authenticated users to access protected pages
-  // and preserve the parent Outlet context
+  // Allow authenticated users
   return <Outlet context={outletContext} />;
 };
 

@@ -2,7 +2,11 @@
 import React, { useState } from "react";
 import logo from "../../assets/KodaLogo.png";
 
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  useNavigate,
+} from "react-router-dom";
 
 import {
   MdOutlineDarkMode,
@@ -41,36 +45,56 @@ export default function Navbar({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
 
-  const role = String(user?.role || "").toLowerCase();
-  const isAdmin = role === "admin";
+  // Authentication
+  const isLoggedIn = Boolean(isAuthenticated && user);
 
-  const userName = user?.username || "My Account";
+  // User role
+  const role = String(
+    user?.role?.name ||
+    user?.role ||
+    ""
+  ).trim().toLowerCase();
 
+  const isAdmin = isLoggedIn && role === "admin";
+
+  // User name
+  const userName =
+    user?.username ||
+    user?.name ||
+    user?.fullName ||
+    "My Account";
+
+  // Search pages
   const filteredPages = pages.filter((page) =>
-    page.name.toLowerCase().includes(searchValue.trim().toLowerCase())
+    page.name
+      .toLowerCase()
+      .includes(searchValue.trim().toLowerCase())
   );
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-
+  // Search submit
+  const handleSearch = () => {
     const value = searchValue.trim();
 
     if (!value) return;
 
     const matchedPage = pages.find(
-      (page) => page.name.toLowerCase() === value.toLowerCase()
+      (page) =>
+        page.name.toLowerCase() === value.toLowerCase()
     );
 
     if (matchedPage) {
       navigate(matchedPage.path);
     } else {
-      navigate(`/shop?search=${encodeURIComponent(value)}`);
+      navigate(
+        `/shop?search=${encodeURIComponent(value)}`
+      );
     }
 
     setSearchOpen(false);
     setSearchValue("");
   };
 
+  // Open suggested page
   const openPage = (path) => {
     navigate(path);
     setSearchOpen(false);
@@ -113,13 +137,18 @@ export default function Navbar({
             <button
               type="button"
               aria-label="Open search"
-              onClick={() => setSearchOpen((prev) => !prev)}
+              onClick={() =>
+                setSearchOpen((prev) => !prev)
+              }
             >
               {searchOpen ? <FiX /> : <IoSearchSharp />}
             </button>
 
             {/* Dark Mode */}
-            <button type="button" aria-label="Dark mode">
+            <button
+              type="button"
+              aria-label="Dark mode"
+            >
               <MdOutlineDarkMode />
             </button>
 
@@ -156,22 +185,22 @@ export default function Navbar({
 
           {/* Account */}
           {loading ? (
-            <span className="btn-login">Loading...</span>
-          ) : isAuthenticated && user ? (
-            isAdmin ? (
-              <Link to="/admin" className="btn-admin">
-                <FaUserShield />
-                {userName}
-              </Link>
-            ) : (
-              <Link to="/profile" className="btn-login">
-                <FaUser />
-                {userName}
-              </Link>
-            )
-          ) : (
+            <span className="btn-login">
+              Loading...
+            </span>
+          ) : !isLoggedIn ? (
             <Link to="/login" className="btn-login">
-              Login
+              Sign In
+            </Link>
+          ) : isAdmin ? (
+            <Link to="/admin" className="btn-admin">
+              <FaUserShield />
+              {userName}
+            </Link>
+          ) : (
+            <Link to="/profile" className="btn-login">
+              <FaUser />
+              {userName}
             </Link>
           )}
         </div>
@@ -180,14 +209,21 @@ export default function Navbar({
       {/* Search Box */}
       {searchOpen && (
         <div className="navbar-search-box">
-          <form onSubmit={handleSearch}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSearch();
+            }}
+          >
             <IoSearchSharp />
 
             <input
               type="text"
               autoFocus
               value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
+              onChange={(e) =>
+                setSearchValue(e.target.value)
+              }
               placeholder="Search pages or products..."
             />
 
@@ -198,9 +234,12 @@ export default function Navbar({
 
           {searchValue.trim() && (
             <div className="navbar-search-results">
+
               {filteredPages.length > 0 && (
                 <>
-                  <p className="search-heading">Pages</p>
+                  <p className="search-heading">
+                    Pages
+                  </p>
 
                   {filteredPages.map((page) => (
                     <button
@@ -214,13 +253,13 @@ export default function Navbar({
                 </>
               )}
 
-              <p className="search-heading">Products</p>
+              <p className="search-heading">
+                Products
+              </p>
 
               <button
                 type="button"
-                onClick={() => handleSearch({
-                  preventDefault: () => {},
-                })}
+                onClick={handleSearch}
               >
                 Search products for "{searchValue}"
               </button>
