@@ -28,7 +28,7 @@ import OrderTracking from "./pages/orders/OrderTracking";
 import Cart from "./pages/cart/Cart";
 
 // Layout & Routes
-import MainLayout from "./components/Layout/MainLayout";
+import MainLayout from "./components/layout/MainLayout";
 import ProtectedRoutes from "./components/ProtectedRoutes";
 
 import "./App.css";
