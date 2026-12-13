@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useTheme } from "../../hooks/useTheme";
 import { useAuth } from "../../context/AuthContext";
@@ -177,7 +176,10 @@ const Navbar = ({
             <Heart size={16} />
 
             {wishlistCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] text-white text-[9px] flex items-center justify-center">
+              <span
+                style={{ color: "#ffffff" }}
+                className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] !text-white text-[9px] flex items-center justify-center"
+              >
                 {wishlistCount}
               </span>
             )}
@@ -192,7 +194,10 @@ const Navbar = ({
             <ShoppingCart size={16} />
 
             {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] text-white text-[9px] flex items-center justify-center">
+              <span
+                style={{ color: "#ffffff" }}
+                className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] !text-white text-[9px] flex items-center justify-center"
+              >
                 {cartCount}
               </span>
             )}
@@ -210,6 +215,7 @@ const Navbar = ({
                 }`}
               >
                 <User size={15} />
+
                 <span className="max-w-24 truncate">
                   {userName}
                 </span>
@@ -246,7 +252,10 @@ const Navbar = ({
             <ShoppingCart size={19} />
 
             {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] text-white text-[9px] flex items-center justify-center">
+              <span
+                style={{ color: "#ffffff" }}
+                className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#5238E8] !text-white text-[9px] flex items-center justify-center"
+              >
                 {cartCount}
               </span>
             )}
